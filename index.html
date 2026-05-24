@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Hewan - Misteri Satwa Liar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter & Fredoka One) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f7f4;
+        }
+        .font-bubble {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom scrollbar for encyclopedia */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #e6f0fa;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 10px;
+        }
+        /* Card Hover Effect */
+        .detective-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .detective-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        /* Pulse Animation for active evidence */
+        @keyframes pulse-border {
+            0%, 100% { border-color: #f59e0b; box-shadow: 0 0 0 0px rgba(245, 158, 11, 0.4); }
+            50% { border-color: #fbbf24; box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+        .pulse-evidence {
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-[#fcf8f2] text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-emerald-200">
+
+    <!-- Sound Setup Indicator & Header -->
+    <header class="bg-emerald-800 text-white py-3 px-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🕵️‍♂️</span>
+                <div>
+                    <h1 class="font-bubble text-xl md:text-2xl tracking-wide">Detektif Hewan</h1>
+                    <p class="text-xs text-emerald-200 hidden sm:block">Misteri Satwa Liar di Hutan Lindung</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="audio-toggle" onclick="toggleAudio()" class="bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 rounded-full text-sm transition flex items-center space-x-2 border border-emerald-600">
+                    <i id="audio-icon" class="fas fa-volume-mute text-amber-400"></i>
+                    <span id="audio-text" class="hidden md:inline font-bubble text-xs">Suara Mati</span>
+                </button>
+                <div class="bg-amber-500 text-slate-900 px-3 py-1 rounded-full text-sm font-bold flex items-center space-x-1.5 shadow-inner">
+                    <span>🌟</span>
+                    <span id="global-score" class="font-bubble">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 flex flex-col justify-center">
+
+        <!-- PAGE 1: HOME SCREEN -->
+        <div id="page-home" class="space-y-8 py-6">
+            <div class="text-center space-y-4 max-w-2xl mx-auto">
+                <div class="relative inline-block">
+                    <span class="text-8xl filter drop-shadow-md inline-block animate-bounce duration-1000">🕵️‍♀️</span>
+                    <span class="text-4xl absolute -bottom-2 -right-2">🐒</span>
+                </div>
+                <h2 class="font-bubble text-4xl md:text-5xl text-emerald-800 tracking-tight leading-tight">Misteri Satwa Liar!</h2>
+                <p class="text-slate-600 text-base md:text-lg leading-relaxed">
+                    Halo Rekan Detektif! Hutan kita sedang gempar. Banyak satwa liar yang bersembunyi atau tersesat. Bantu kami menemukan mereka dengan melacak petunjuk makanan, habitat, dan suaranya!
+                </p>
+            </div>
+
+            <!-- Character Selection -->
+            <div class="max-w-xl mx-auto bg-white p-5 rounded-2xl border-2 border-amber-200 shadow-sm">
+                <h3 class="font-bubble text-center text-lg text-amber-800 mb-4">Pilih Avatar Detektifmu:</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="char-pip" onclick="selectCharacter('Pip')" class="flex flex-col items-center p-4 rounded-xl border-4 border-emerald-500 bg-emerald-50 transition transform hover:scale-105">
+                        <span class="text-5xl mb-2">🐶</span>
+                        <span class="font-bubble text-emerald-800 font-bold">Detektif Pip</span>
+                        <span class="text-xs text-emerald-600 mt-1">Anjing Pelacak Cilik</span>
+                    </button>
+                    <button id="char-mia" onclick="selectCharacter('Mia')" class="flex flex-col items-center p-4 rounded-xl border-4 border-transparent bg-slate-50 hover:bg-slate-100 transition transform hover:scale-105">
+                        <span class="text-5xl mb-2">🐱</span>
+                        <span class="font-bubble text-slate-800 font-bold">Detektif Mia</span>
+                        <span class="text-xs text-slate-500 mt-1">Kucing Pengintai Handal</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-md mx-auto">
+                <button onclick="startGame()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bubble text-xl py-4 px-8 rounded-2xl shadow-lg hover:shadow-emerald-200 transition transform active:scale-95 flex items-center justify-center space-x-3 border-b-4 border-emerald-800">
+                    <i class="fas fa-search"></i>
+                    <span>Mulai Penyelidikan</span>
+                </button>
+                <button onclick="openEncyclopedia()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bubble text-xl py-4 px-8 rounded-2xl shadow-lg hover:shadow-amber-100 transition transform active:scale-95 flex items-center justify-center space-x-3 border-b-4 border-amber-700">
+                    <i class="fas fa-book-open"></i>
+                    <span>Ensiklopedi</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- PAGE 2: GAMEPLAY (INVESTIGATION BOARD) -->
+        <div id="page-game" class="hidden space-y-6 py-4">
+            <!-- Progress Bar and Mission Title -->
+            <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl border border-slate-200 shadow-sm gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-amber-100 text-amber-800 p-2.5 rounded-xl font-bold font-bubble text-sm">
+                        KASUS #<span id="case-number">1</span>
+                    </div>
+                    <div>
+                        <h3 id="case-title" class="font-bubble text-lg text-emerald-800">Misteri Jejak Misterius</h3>
+                        <p class="text-xs text-slate-500">Pecahkan semua petunjuk untuk menemukan pelakunya!</p>
+                    </div>
+                </div>
+                <!-- Progress indicator dots -->
+                <div class="flex items-center space-x-2" id="progress-dots">
+                    <!-- Dynamic dots insert here -->
+                </div>
+            </div>
+
+            <!-- Main Layout: Papan Bukti on left, Tersangka on right -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: PAPAN BUKTI (Evidence Board) [7 Cols] -->
+                <div class="lg:col-span-7 bg-amber-950/5 border-2 border-amber-900/10 rounded-3xl p-6 relative">
+                    <!-- Board Title Ribbon -->
+                    <div class="absolute -top-4 left-6 bg-amber-800 text-white px-4 py-1 rounded-lg text-sm font-bubble shadow-md">
+                        📌 PAPAN BUKTI DETEKTIF
+                    </div>
+
+                    <div class="mt-2 space-y-4">
+                        <p class="text-sm text-amber-950/80 italic font-semibold">Sentuh kaca pembesar pada bukti untuk menyelidikinya:</p>
+                        
+                        <!-- Evidence Cards Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Bukti 1: Makanan -->
+                            <div id="evidence-1" onclick="inspectEvidence(1)" class="bg-white p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition transform hover:scale-[1.02] flex flex-col items-center text-center space-y-2 relative pulse-evidence">
+                                <span class="text-3xl" id="evidence-icon-1">🍏</span>
+                                <h4 class="font-bubble text-xs text-slate-600">Bukti Makanan</h4>
+                                <div class="bg-amber-100 text-amber-800 p-1.5 rounded-full text-xs font-bold absolute top-1 right-1 shadow">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <span id="evidence-status-1" class="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1">SIAP DIPERIKSA</span>
+                            </div>
+
+                            <!-- Bukti 2: Habitat -->
+                            <div id="evidence-2" onclick="inspectEvidence(2)" class="bg-white p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition transform hover:scale-[1.02] flex flex-col items-center text-center space-y-2 relative">
+                                <span class="text-3xl" id="evidence-icon-2">🌲</span>
+                                <h4 class="font-bubble text-xs text-slate-600">Habitat / Jejak</h4>
+                                <div class="bg-amber-100 text-amber-800 p-1.5 rounded-full text-xs font-bold absolute top-1 right-1 shadow">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <span id="evidence-status-2" class="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full mt-1">TERKUNCI</span>
+                            </div>
+
+                            <!-- Bukti 3: Suara / Karakter -->
+                            <div id="evidence-3" onclick="inspectEvidence(3)" class="bg-white p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition transform hover:scale-[1.02] flex flex-col items-center text-center space-y-2 relative">
+                                <span class="text-3xl" id="evidence-icon-3">🔊</span>
+                                <h4 class="font-bubble text-xs text-slate-600">Bukti Suara / Ciri</h4>
+                                <div class="bg-amber-100 text-amber-800 p-1.5 rounded-full text-xs font-bold absolute top-1 right-1 shadow">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <span id="evidence-status-3" class="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full mt-1">TERKUNCI</span>
+                            </div>
+                        </div>
+
+                        <!-- Zoomed Clue Detail Box -->
+                        <div class="bg-white p-5 rounded-2xl border-2 border-amber-200 shadow-inner flex flex-col sm:flex-row items-center gap-4">
+                            <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center text-3xl shrink-0 shadow">
+                                🔍
+                            </div>
+                            <div class="space-y-1 w-full">
+                                <h4 class="font-bubble text-sm text-amber-800" id="clue-detail-title">Ketuk Petunjuk di Atas!</h4>
+                                <p class="text-sm text-slate-700 leading-relaxed min-h-[50px] flex items-center" id="clue-detail-desc">
+                                    Kumpulkan petunjuk makanan, habitat, dan suaranya terlebih dahulu sebelum menuduh tersangka hewan yang tepat.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Special Clue Bonus Tool (Scratch/Clean) -->
+                        <div id="scratch-area" class="bg-yellow-50 border border-yellow-200 p-3.5 rounded-xl flex items-center justify-between hidden">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-2xl">✨</span>
+                                <div>
+                                    <h5 class="text-xs font-bold text-amber-900">Analisis Laboratorium Detektif</h5>
+                                    <p class="text-[11px] text-amber-700">Bersihkan noda lumpur untuk melihat siluet/pola bulu!</p>
+                                </div>
+                            </div>
+                            <button onclick="revealSilhouette()" class="bg-amber-500 hover:bg-amber-400 text-xs font-bubble font-bold text-slate-900 px-3 py-1.5 rounded-lg transition shadow-sm border border-amber-600 flex items-center space-x-1">
+                                <i class="fas fa-brush"></i>
+                                <span>Usap Noda</span>
+                            </button>
+                        </div>
+
+                        <!-- Zoom Silhouette Overlay Area -->
+                        <div id="silhouette-display" class="hidden flex flex-col items-center bg-slate-900/5 p-4 rounded-xl border border-dashed border-slate-300">
+                            <span class="text-xs font-semibold text-slate-500 mb-2">📸 Hasil Jepretan Kamera Tersembunyi:</span>
+                            <div class="relative bg-white p-4 rounded-lg shadow-inner flex items-center justify-center">
+                                <span id="silhouette-emoji" class="text-7xl filter brightness-0 select-none transition-all duration-700">🦊</span>
+                                <div id="silhouette-tag" class="absolute inset-0 bg-amber-900/80 text-white flex items-center justify-center rounded text-xs font-bubble px-2 text-center select-none">
+                                    Lumpur Tebal! Bersihkan dulu!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: DAFTAR TERSANGKA (Suspects List) [5 Cols] -->
+                <div class="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bubble text-lg text-slate-700 mb-1 flex items-center space-x-2">
+                            <span>📋</span>
+                            <span>Daftar Tersangka Hewan</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 mb-4">Pilih satu hewan yang paling cocok dengan semua bukti yang ditemukan.</p>
+                        
+                        <!-- Grid of Choices (Suspects) -->
+                        <div id="suspects-grid" class="grid grid-cols-2 gap-3">
+                            <!-- Dynamic suspect cards injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Confirm Accusation & Lifelines -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 space-y-4">
+                        <div class="flex justify-between items-center text-xs text-slate-600">
+                            <span class="font-semibold">Kesempatan Salah:</span>
+                            <div class="flex items-center space-x-1 text-sm text-red-500" id="hearts-container">
+                                <i class="fas fa-heart"></i>
+                                <i class="fas fa-heart"></i>
+                                <i class="fas fa-heart"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex space-x-2">
+                            <button onclick="askWitness()" id="btn-hint" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bubble text-sm py-3 px-4 rounded-xl transition flex items-center justify-center space-x-1.5 border border-slate-300">
+                                <span>💬</span>
+                                <span>Tanya Saksi (Hint)</span>
+                            </button>
+                            <button onclick="accuseSuspect()" id="btn-accuse" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bubble text-sm py-3 px-4 rounded-xl shadow transition flex items-center justify-center space-x-1.5 border-b-4 border-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span>⚖️</span>
+                                <span>Tangkap Pelaku!</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PAGE 3: ENCYCLOPEDIA SCREEN -->
+        <div id="page-encyclopedia" class="hidden space-y-6 py-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="font-bubble text-3xl text-emerald-800">Buku Ensiklopedia Detektif</h2>
+                    <p class="text-sm text-slate-600">Hewan-hewan eksotis yang berhasil kamu temukan dan pelajari!</p>
+                </div>
+                <button onclick="goHome()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bubble text-sm py-2 px-4 rounded-xl transition flex items-center space-x-2 border border-slate-300">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Kembali ke Menu</span>
+                </button>
+            </div>
+
+            <!-- Encyclopedia Grid -->
+            <div id="encyclopedia-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                <!-- Dynamic cards loaded via Javascript -->
+            </div>
+        </div>
+
+        <!-- PAGE 4: VICTORY & CERTIFICATE SCREEN -->
+        <div id="page-victory" class="hidden py-8 max-w-2xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <span class="text-8xl inline-block animate-bounce">🏆</span>
+                <h2 class="font-bubble text-4xl text-emerald-800">Kasus Selesai!</h2>
+                <p class="text-slate-600 text-base">Luar biasa! Kamu berhasil menuntaskan semua kasus misteri satwa liar dengan kejeniusan analisismu.</p>
+            </div>
+
+            <!-- The Certificate -->
+            <div id="certificate-box" class="bg-amber-50 border-8 border-amber-800 p-8 rounded-3xl shadow-2xl relative text-center space-y-6 max-w-lg mx-auto overflow-hidden">
+                <!-- Classic certificate decorations -->
+                <div class="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-amber-600"></div>
+                <div class="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-amber-600"></div>
+                <div class="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-amber-600"></div>
+                <div class="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-amber-600"></div>
+                
+                <div class="space-y-2">
+                    <h3 class="font-bubble text-amber-900 text-2xl tracking-widest uppercase">Sertifikat Detektif Terbaik</h3>
+                    <p class="text-xs text-amber-700 tracking-wider">HUTAN LINDUNG SATWA HARMONI</p>
+                    <div class="h-0.5 bg-amber-300 w-32 mx-auto my-1"></div>
+                </div>
+
+                <div class="space-y-1">
+                    <p class="text-xs italic text-slate-500">Diberikan dengan hormat kepada:</p>
+                    <h4 class="font-bubble text-emerald-800 text-3xl font-bold py-1" id="certificate-player-name">Detektif Pip</h4>
+                    <p class="text-xs text-slate-600 max-w-sm mx-auto">
+                        Atas kecerdasan luar biasa dalam melacak petunjuk makanan, jejak, dan suara satwa liar, serta berhasil menjaga kedamaian hutan.
+                    </p>
+                </div>
+
+                <div class="flex justify-around items-center pt-4">
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">Skor Akhir</span>
+                        <span class="font-bubble text-amber-800 text-xl" id="cert-score">0</span>
+                    </div>
+                    <div class="relative flex items-center justify-center">
+                        <!-- Gold seal sticker -->
+                        <div class="w-16 h-16 bg-amber-400 rounded-full flex items-center justify-center border-4 border-amber-600 font-bold text-slate-900 shadow-lg text-lg rotate-12">
+                            SEAL
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-xs text-slate-400 block">Pangkat</span>
+                        <span class="font-bubble text-emerald-800 text-sm" id="cert-rank">Legenda</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex flex-col sm:flex-row justify-center gap-4 max-w-sm mx-auto">
+                <button onclick="goHome()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bubble py-3 px-6 rounded-xl shadow transition transform active:scale-95 text-center flex items-center justify-center space-x-2 border-b-4 border-emerald-800">
+                    <i class="fas fa-rotate-left"></i>
+                    <span>Main Lagi</span>
+                </button>
+                <button onclick="openEncyclopedia()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bubble py-3 px-6 rounded-xl shadow transition transform active:scale-95 text-center flex items-center justify-center space-x-2 border-b-4 border-amber-700">
+                    <i class="fas fa-book-open"></i>
+                    <span>Buka Ensiklopedia</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- OVERLAYS: MODAL BOX (Custom Alert replacement) -->
+    <div id="overlay-modal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+        <div id="modal-card" class="bg-white rounded-3xl p-6 max-w-md w-full border-4 border-emerald-500 shadow-2xl transform scale-95 transition-all duration-300 space-y-5 text-center">
+            <span class="text-6xl inline-block" id="modal-icon">🎉</span>
+            <div class="space-y-2">
+                <h3 class="font-bubble text-2xl text-emerald-800" id="modal-title">Luar Biasa!</h3>
+                <p class="text-slate-600 text-sm leading-relaxed" id="modal-desc">Kamu berhasil memecahkan misteri harimau loreng!</p>
+            </div>
+            
+            <!-- Highlight Box inside Modal (For animal details when correct) -->
+            <div id="modal-highlight-box" class="hidden bg-emerald-50 p-4 rounded-2xl border border-emerald-200 text-left space-y-2">
+                <h4 class="font-bubble text-xs text-emerald-700 uppercase tracking-wider">Fakta Unik Hewan:</h4>
+                <p id="modal-highlight-fact" class="text-xs text-slate-700 leading-relaxed"></p>
+            </div>
+
+            <button id="modal-btn" onclick="closeModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bubble py-3 rounded-xl transition shadow border-b-4 border-emerald-800">
+                Lanjutkan Penyelidikan
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-4 text-center text-xs border-t border-slate-800">
+        <p class="font-bubble text-slate-500 mb-1">Detektif Hewan © 2026. Menjaga Satwa Demi Masa Depan Hutan.</p>
+        <p class="font-mono text-[10px]">Dibuat dengan ❤️ di Indonesia menggunakan Tailwind CSS & Tone.js</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* ================= GAME DATABASE ================= */
+        const ANIMALS_DB = {
+            panda: {
+                id: 'panda',
+                name: 'Panda',
+                emoji: '🐼',
+                foodClue: 'Aku sangat menyukai tunas bambu muda sebagai makanan utamaku sepanjang hari.',
+                habitatClue: 'Aku tinggal di hutan pegunungan terpencil di Tiongkok yang dingin dan berkabut.',
+                soundClue: 'Aku memiliki bulu tebal berwarna hitam dan putih, jalanku lambat dan menggemaskan!',
+                witnessHint: 'Saksi mata melihat hewan berbulu bundar hitam-putih sedang mengunyah ranting bambu hijau.',
+                fact: 'Panda menghabiskan sekitar 12 jam sehari untuk mengunyah bambu untuk mendapatkan energi yang cukup.',
+                unlocked: false,
+                foodEmoji: '🎋',
+                habitatEmoji: '⛰️'
+            },
+            gajah: {
+                id: 'gajah',
+                name: 'Gajah',
+                emoji: '🐘',
+                foodClue: 'Aku memakan rumput, daun-daun ranting pohon, dan buah-buahan dalam jumlah yang sangat besar.',
+                habitatClue: 'Aku berkelana di sabana tropis berpohon lebar serta hutan hujan Asia dan Afrika.',
+                soundClue: 'Aku bisa mengeluarkan suara terompet nyaring (trompetan) dan memiliki belalai yang sangat panjang!',
+                witnessHint: 'Saksi melihat tanah bergetar dan menemukan dahan pohon patah tinggi di atas tanah.',
+                fact: 'Belalai gajah memiliki lebih dari 40.000 otot terpisah, menjadikannya sangat fleksibel untuk memetik dedaunan.',
+                unlocked: false,
+                foodEmoji: '🌿',
+                habitatEmoji: '🌾'
+            },
+            singa: {
+                id: 'singa',
+                name: 'Singa',
+                emoji: '🦁',
+                foodClue: 'Aku karnivora murni. Aku berburu hewan pemakan rumput seperti zebra atau rusa.',
+                habitatClue: 'Aku hidup berkelompok di padang rumput sabana terbuka yang luas di benua Afrika.',
+                soundClue: 'Suara aumanku sangat menggelegar hingga terdengar sejauh 8 kilometer!',
+                witnessHint: 'Saksi mendengar auman menakutkan saat matahari terbenam dan melihat rambut kepala (rambut surai) yang lebat.',
+                fact: 'Meskipun disebut Raja Hutan, singa sebenarnya sebagian besar hidup di padang rumput terbuka (sabana), bukan hutan lebat.',
+                unlocked: false,
+                foodEmoji: '🥩',
+                habitatEmoji: '🏜️'
+            },
+            lumba_lumba: {
+                id: 'lumba_lumba',
+                name: 'Lumba-Lumba',
+                emoji: '🐬',
+                foodClue: 'Aku berburu ikan kecil, cumi-cumi, dan udang bersama teman-teman satu kelompokku.',
+                habitatClue: 'Aku menghuni laut hangat, samudra luas, dan terkadang naik ke permukaan air payau.',
+                soundClue: 'Aku berkomunikasi dengan suara siulan bernada tinggi dan klik ultrasonik.',
+                witnessHint: 'Saksi melihat cipratan air besar di laut lepas disertai lompatan melengkung yang sangat lincah!',
+                fact: 'Lumba-lumba tidur dengan hanya mengaktifkan setengah otaknya agar tetap bisa bernapas dan waspada terhadap pemangsa.',
+                unlocked: false,
+                foodEmoji: '🐟',
+                habitatEmoji: '🌊'
+            },
+            koala: {
+                id: 'koala',
+                name: 'Koala',
+                emoji: '🐨',
+                foodClue: 'Aku hanya mau memakan daun eukaliptus segar yang berbau khas.',
+                habitatClue: 'Aku tinggal menetap di dahan-dahan pohon wilayah hutan eukaliptus Australia.',
+                soundClue: 'Aku tidur selama 18-22 jam sehari untuk mencerna makanan berserat tinggiku.',
+                witnessHint: 'Saksi melihat makhluk berbulu abu-abu bulat tidur memeluk batang pohon tinggi sambil mendengkur halus.',
+                fact: 'Koala memiliki sidik jari yang sangat mirip dengan sidik jari manusia, bahkan sulit dibedakan di bawah mikroskop.',
+                unlocked: false,
+                foodEmoji: '🍃',
+                habitatEmoji: '🇦🇺'
+            },
+            burung_hantu: {
+                id: 'burung_hantu',
+                name: 'Burung Hantu',
+                emoji: '🦉',
+                foodClue: 'Aku berburu hewan kecil seperti tikus pohon, serangga besar, dan katak pada malam hari.',
+                habitatClue: 'Aku bersarang di lubang pohon tua yang gelap di tengah hutan belantara.',
+                soundClue: 'Mataku sangat besar dan kepalaku bisa berputar hampir lingkaran penuh tanpa menggerakkan tubuh!',
+                witnessHint: 'Saksi melihat sepasang mata bulat bersinar kuning di malam hari melesat terbang tanpa suara kepakan sayap.',
+                fact: 'Bulu burung hantu memiliki struktur khusus yang meredam aliran udara, membuat penerbangan mereka benar-benar sunyi.',
+                unlocked: false,
+                foodEmoji: '🐭',
+                habitatEmoji: '🦉'
+            },
+            katak: {
+                id: 'katak',
+                name: 'Katak',
+                emoji: '🐸',
+                foodClue: 'Aku menangkap serangga terbang seperti lalat atau nyamuk menggunakan lidahku yang panjang dan lengket.',
+                habitatClue: 'Aku senang hidup di area basah, pinggiran sungai, sawah, atau kolam air tawar.',
+                soundClue: 'Suara nyanyianku terdengar nyaring bersahut-sahutan (rek-ketek-rek) saat musim hujan tiba!',
+                witnessHint: 'Saksi melihat hewan kecil hijau melompat dari atas daun teratai dan mendengar suara kecipak air kecil.',
+                fact: 'Katak tidak minum air seperti hewan lain; mereka menyerap kelembapan dan air langsung melalui kulit mereka yang tipis.',
+                unlocked: false,
+                foodEmoji: '🪰',
+                habitatEmoji: '🪷'
+            },
+            bunglon: {
+                id: 'bunglon',
+                name: 'Bunglon',
+                emoji: '🦎',
+                foodClue: 'Aku memakan belalang, ulat bulu, dan serangga kecil yang hinggap di dahan dekatku.',
+                habitatClue: 'Aku menyamar di balik rimbunnya semak-semak hijau atau pepohonan rindang.',
+                soundClue: 'Aku memiliki kemampuan ajaib merubah warna kulitku sesuai dengan tempat aku menempel!',
+                witnessHint: 'Saksi awalnya tidak melihat apapun, lalu tiba-tiba seutas ranting berubah warna menjadi hijau cerah dan bergerak.',
+                fact: 'Mata bunglon dapat bergerak secara independen, artinya ia bisa melihat ke dua arah yang berbeda pada saat yang sama.',
+                unlocked: false,
+                foodEmoji: '🐛',
+                habitatEmoji: '🌿'
+            },
+            pinguin: {
+                id: 'pinguin',
+                name: 'Pinguin',
+                emoji: '🐧',
+                foodClue: 'Aku menyelam ke laut dingin untuk berburu kril (udang kecil), ikan kecil, dan cumi-cumi.',
+                habitatClue: 'Aku hidup berkelompok besar di pulau es bersalju di wilayah Kutub Selatan (Antartika).',
+                soundClue: 'Aku adalah burung berkaki pendek yang tidak bisa terbang, tapi aku adalah perenang yang sangat hebat!',
+                witnessHint: 'Saksi melihat sekelompok makhluk memakai "baju tuksedo" hitam putih berjalan megal-megol di atas salju es.',
+                fact: 'Pinguin memiliki kelenjar khusus di atas matanya yang menyaring garam dari air laut sehingga mereka aman meminum air laut.',
+                unlocked: false,
+                foodEmoji: '🦐',
+                habitatEmoji: '❄️'
+            },
+            harimau: {
+                id: 'harimau',
+                name: 'Harimau',
+                emoji: '🐯',
+                foodClue: 'Aku adalah pemburu puncak yang menyergap rusa, babi hutan, atau kancil.',
+                habitatClue: 'Aku menyukai penyamaran di antara rerumputan tinggi hutan hujan tropis yang padat.',
+                soundClue: 'Aku memiliki motif belang loreng oranye-hitam yang indah di sekujur tubuh perkasa ku.',
+                witnessHint: 'Saksi melihat corak loreng indah melintas cepat di semak-semak berduri dan menemukan jejak kaki berakar besar.',
+                fact: 'Sama seperti sidik jari manusia, pola garis loreng pada setiap harimau di dunia ini sepenuhnya unik dan berbeda satu sama lain.',
+                unlocked: false,
+                foodEmoji: '🍖',
+                habitatEmoji: '🌳'
+            }
+        };
+
+        /* ================= GAME STATE ================= */
+        let gameState = {
+            playerName: "Detektif Pip",
+            score: 0,
+            currentCaseIndex: 0,
+            currentCase: null,
+            activeEvidenceIndex: 1,
+            evidencesInspected: [false, false, false],
+            selectedSuspect: null,
+            incorrectAttempts: 0,
+            maxAttempts: 3,
+            silhouetteRevealed: false,
+            audioEnabled: false,
+            synth: null
+        };
+
+        // Order of cases in the game
+        const CASE_ORDER = ['panda', 'gajah', 'lumba_lumba', 'koala', 'burung_hantu', 'katak', 'bunglon', 'pinguin', 'harimau', 'singa'];
+
+        /* ================= AUDIO FUNCTIONS ================= */
+        function initAudio() {
+            if (!gameState.synth) {
+                // Synthesizer with a sweet bell-like character
+                gameState.synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.1, sustain: 0.3, release: 0.8 }
+                }).toDestination();
+                gameState.synth.volume.value = -10; // Moderate volume
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.audioEnabled) return;
+            initAudio();
+            
+            try {
+                if (type === 'click') {
+                    gameState.synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'success') {
+                    const now = Tone.now();
+                    gameState.synth.triggerAttackRelease("C5", "8n", now);
+                    gameState.synth.triggerAttackRelease("E5", "8n", now + 0.1);
+                    gameState.synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                    gameState.synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                } else if (type === 'wrong') {
+                    const now = Tone.now();
+                    gameState.synth.triggerAttackRelease("F3", "4n", now);
+                    gameState.synth.triggerAttackRelease("E3", "4n", now + 0.15);
+                } else if (type === 'hint') {
+                    const now = Tone.now();
+                    gameState.synth.triggerAttackRelease("A4", "8n", now);
+                    gameState.synth.triggerAttackRelease("C5", "8n", now + 0.1);
+                } else if (type === 'reveal') {
+                    const now = Tone.now();
+                    gameState.synth.triggerAttackRelease("D5", "16n", now);
+                    gameState.synth.triggerAttackRelease("F#5", "16n", now + 0.05);
+                    gameState.synth.triggerAttackRelease("A5", "16n", now + 0.1);
+                }
+            } catch (e) {
+                console.warn("Audio playback failed: ", e);
+            }
+        }
+
+        function toggleAudio() {
+            gameState.audioEnabled = !gameState.audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            const text = document.getElementById('audio-text');
+            
+            if (gameState.audioEnabled) {
+                icon.className = "fas fa-volume-up text-amber-400";
+                text.textContent = "Suara Aktif";
+                initAudio();
+                playSound('click');
+            } else {
+                icon.className = "fas fa-volume-mute text-amber-400";
+                text.textContent = "Suara Mati";
+            }
+        }
+
+        /* ================= NAVIGATIONAL LOGIC ================= */
+        function showPage(pageId) {
+            document.getElementById('page-home').classList.add('hidden');
+            document.getElementById('page-game').classList.add('hidden');
+            document.getElementById('page-encyclopedia').classList.add('hidden');
+            document.getElementById('page-victory').classList.add('hidden');
+            
+            document.getElementById(pageId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectCharacter(char) {
+            playSound('click');
+            gameState.playerName = "Detektif " + char;
+            
+            const btnPip = document.getElementById('char-pip');
+            const btnMia = document.getElementById('char-mia');
+            
+            if (char === 'Pip') {
+                btnPip.className = "flex flex-col items-center p-4 rounded-xl border-4 border-emerald-500 bg-emerald-50 transition transform hover:scale-105";
+                btnMia.className = "flex flex-col items-center p-4 rounded-xl border-4 border-transparent bg-slate-50 hover:bg-slate-100 transition transform hover:scale-105";
+            } else {
+                btnPip.className = "flex flex-col items-center p-4 rounded-xl border-4 border-transparent bg-slate-50 hover:bg-slate-100 transition transform hover:scale-105";
+                btnMia.className = "flex flex-col items-center p-4 rounded-xl border-4 border-emerald-500 bg-emerald-50 transition transform hover:scale-105";
+            }
+        }
+
+        function goHome() {
+            playSound('click');
+            showPage('page-home');
+        }
+
+        /* ================= GAMEPLAY FUNCTIONS ================= */
+        function startGame() {
+            playSound('click');
+            gameState.currentCaseIndex = 0;
+            gameState.score = 0;
+            updateGlobalScore();
+            loadCase(gameState.currentCaseIndex);
+            showPage('page-game');
+        }
+
+        function loadCase(index) {
+            if (index >= CASE_ORDER.length) {
+                finishGame();
+                return;
+            }
+
+            const animalId = CASE_ORDER[index];
+            gameState.currentCase = ANIMALS_DB[animalId];
+            gameState.activeEvidenceIndex = 1;
+            gameState.evidencesInspected = [false, false, false];
+            gameState.selectedSuspect = null;
+            gameState.incorrectAttempts = 0;
+            gameState.silhouetteRevealed = false;
+
+            // Update UI elements
+            document.getElementById('case-number').textContent = index + 1;
+            document.getElementById('case-title').textContent = "Kasus Satwa Liar Misterius";
+            
+            // Render Case Progress Dots
+            renderProgressDots();
+
+            // Setup Evidence Cards Visuals
+            resetEvidenceCard(1, gameState.currentCase.foodEmoji, "SIAP DIPERIKSA");
+            document.getElementById('evidence-1').classList.add('pulse-evidence');
+            resetEvidenceCard(2, "🌲", "TERKUNCI");
+            resetEvidenceCard(3, "🔊", "TERKUNCI");
+
+            // Reset Clue box
+            document.getElementById('clue-detail-title').textContent = "Ketuk Petunjuk Ke-1!";
+            document.getElementById('clue-detail-desc').textContent = "Gunakan kaca pembesar di atas untuk memecahkan Bukti Makanan terlebih dahulu.";
+
+            // Reset Laboratorium/Silhouette Tool
+            document.getElementById('scratch-area').classList.add('hidden');
+            document.getElementById('silhouette-display').classList.add('hidden');
+            document.getElementById('silhouette-emoji').textContent = gameState.currentCase.emoji;
+            document.getElementById('silhouette-emoji').className = "text-7xl filter brightness-0 select-none transition-all duration-700";
+            document.getElementById('silhouette-tag').classList.remove('hidden');
+
+            // Render Suspect Choices
+            generateSuspects(animalId);
+
+            // Update Lifeline Heart containers
+            updateHeartsUI();
+
+            // Disable Accuse button initially
+            document.getElementById('btn-accuse').disabled = true;
+        }
+
+        function resetEvidenceCard(num, emoji, text) {
+            const card = document.getElementById(`evidence-${num}`);
+            const icon = document.getElementById(`evidence-icon-${num}`);
+            const status = document.getElementById(`evidence-status-${num}`);
+            
+            icon.textContent = emoji;
+            status.textContent = text;
+            card.className = "bg-white p-4 rounded-2xl border-2 border-slate-200 cursor-pointer transition transform hover:scale-[1.02] flex flex-col items-center text-center space-y-2 relative";
+            
+            if (text === "SIAP DIPERIKSA") {
+                status.className = "text-[10px] text-amber-600 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 mt-1";
+            } else if (text === "TERKUNCI") {
+                status.className = "text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full mt-1";
+            } else if (text === "TERANALISIS ✅") {
+                status.className = "text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1";
+            }
+        }
+
+        function renderProgressDots() {
+            const container = document.getElementById('progress-dots');
+            container.innerHTML = '';
+            for (let i = 0; i < CASE_ORDER.length; i++) {
+                const dot = document.createElement('div');
+                if (i < gameState.currentCaseIndex) {
+                    dot.className = "w-3 h-3 rounded-full bg-emerald-600 border border-emerald-700";
+                } else if (i === gameState.currentCaseIndex) {
+                    dot.className = "w-3 h-3 rounded-full bg-amber-500 border border-amber-600 animate-pulse";
+                } else {
+                    dot.className = "w-3 h-3 rounded-full bg-slate-200 border border-slate-300";
+                }
+                container.appendChild(dot);
+            }
+        }
+
+        /* ================= EVIDENCE INSPECTION ================= */
+        function inspectEvidence(num) {
+            if (num > gameState.activeEvidenceIndex) {
+                // Cant click locked evidence yet
+                playSound('wrong');
+                showModal("Eitss, Belum Bisa!", "Kamu harus memecahkan bukti sebelumnya terlebih dahulu sebelum melanjutkan analisis di laboratorium.", "🔒");
+                return;
+            }
+
+            playSound('click');
+            
+            const card = document.getElementById(`evidence-${num}`);
+            card.classList.remove('pulse-evidence');
+            card.className = "bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-500 cursor-pointer transition transform hover:scale-[1.02] flex flex-col items-center text-center space-y-2 relative shadow-md";
+            
+            const status = document.getElementById(`evidence-status-${num}`);
+            status.textContent = "TERANALISIS ✅";
+            status.className = "text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1";
+
+            gameState.evidencesInspected[num - 1] = true;
+
+            // Load descriptive clue
+            const detailTitle = document.getElementById('clue-detail-title');
+            const detailDesc = document.getElementById('clue-detail-desc');
+
+            if (num === 1) {
+                detailTitle.textContent = "Bukti Makanan Berhasil Dianalisis!";
+                detailDesc.textContent = gameState.currentCase.foodClue;
+                
+                // Unlock evidence 2
+                if (gameState.activeEvidenceIndex === 1) {
+                    gameState.activeEvidenceIndex = 2;
+                    resetEvidenceCard(2, "🌲", "SIAP DIPERIKSA");
+                    document.getElementById('evidence-2').classList.add('pulse-evidence');
+                }
+            } else if (num === 2) {
+                detailTitle.textContent = "Bukti Habitat & Jejak Berhasil Diidentifikasi!";
+                detailDesc.textContent = gameState.currentCase.habitatClue;
+
+                // Open scratch area / silhouette display
+                document.getElementById('scratch-area').classList.remove('hidden');
+                document.getElementById('silhouette-display').classList.remove('hidden');
+
+                // Unlock evidence 3
+                if (gameState.activeEvidenceIndex === 2) {
+                    gameState.activeEvidenceIndex = 3;
+                    resetEvidenceCard(3, "🔊", "SIAP DIPERIKSA");
+                    document.getElementById('evidence-3').classList.add('pulse-evidence');
+                }
+            } else if (num === 3) {
+                detailTitle.textContent = "Bukti Karakteristik / Suara Terungkap!";
+                detailDesc.textContent = gameState.currentCase.soundClue;
+                
+                // Once all 3 are analyzed, user can make a confident accusation
+                document.getElementById('btn-accuse').disabled = false;
+            }
+        }
+
+        function revealSilhouette() {
+            if (gameState.silhouetteRevealed) return;
+            playSound('reveal');
+            gameState.silhouetteRevealed = true;
+            
+            const tag = document.getElementById('silhouette-tag');
+            const emoji = document.getElementById('silhouette-emoji');
+            
+            tag.classList.add('hidden');
+            emoji.className = "text-7xl filter brightness-50 select-none transition-all duration-700"; // Reveal outline nicely
+            
+            document.getElementById('scratch-area').classList.add('hidden');
+            
+            // Give subtle hint message
+            const detailDesc = document.getElementById('clue-detail-desc');
+            detailDesc.textContent += " (Siluet hewan sudah berhasil dibersihkan dari lumpur!)";
+        }
+
+        /* ================= SUSPECTS GENERATION ================= */
+        function generateSuspects(correctId) {
+            const grid = document.getElementById('suspects-grid');
+            grid.innerHTML = '';
+
+            // Pick 3 random wrong suspects from DB
+            const allKeys = Object.keys(ANIMALS_DB);
+            const wrongKeys = allKeys.filter(k => k !== correctId);
+            const shuffledWrong = wrongKeys.sort(() => 0.5 - Math.random()).slice(0, 3);
+            
+            // Combine with correct suspect and shuffle
+            const choices = [...shuffledWrong, correctId].sort(() => 0.5 - Math.random());
+
+            choices.forEach(key => {
+                const animal = ANIMALS_DB[key];
+                
+                const card = document.createElement('button');
+                card.id = `suspect-card-${key}`;
+                card.onclick = () => selectSuspect(key);
+                card.className = "bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl flex flex-col items-center space-y-2 transition transform hover:scale-105 active:scale-95";
+                
+                card.innerHTML = `
+                    <span class="text-4xl">${animal.emoji}</span>
+                    <span class="font-bubble text-xs text-slate-700 font-semibold">${animal.name}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectSuspect(key) {
+            playSound('click');
+            
+            // Deselect previous
+            if (gameState.selectedSuspect) {
+                const prevCard = document.getElementById(`suspect-card-${gameState.selectedSuspect}`);
+                if (prevCard) {
+                    prevCard.className = "bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl flex flex-col items-center space-y-2 transition transform hover:scale-105 active:scale-95";
+                }
+            }
+
+            gameState.selectedSuspect = key;
+            const card = document.getElementById(`suspect-card-${key}`);
+            card.className = "bg-emerald-50 border-4 border-emerald-500 p-4 rounded-2xl flex flex-col items-center space-y-2 transition transform hover:scale-105 shadow-md";
+
+            // If we've at least analyzed one clue, accuse can be active (encourages kids, but we recommend analyzing all)
+            if (gameState.evidencesInspected[0]) {
+                document.getElementById('btn-accuse').disabled = false;
+            }
+        }
+
+        /* ================= ACCUSATION LOGIC ================= */
+        function accuseSuspect() {
+            if (!gameState.selectedSuspect) {
+                playSound('wrong');
+                showModal("Pilih Tersangka!", "Kamu harus menandai salah satu tersangka hewan di samping sebelum melakukan penangkapan.", "📋");
+                return;
+            }
+
+            const isCorrect = (gameState.selectedSuspect === gameState.currentCase.id);
+
+            if (isCorrect) {
+                // WIN CASE!
+                playSound('success');
+                
+                // Unlock in database for Encyclopedia
+                ANIMALS_DB[gameState.currentCase.id].unlocked = true;
+
+                // Calculate case points
+                let pointsEarned = 100;
+                if (gameState.incorrectAttempts === 1) pointsEarned = 70;
+                else if (gameState.incorrectAttempts === 2) pointsEarned = 40;
+                
+                gameState.score += pointsEarned;
+                updateGlobalScore();
+
+                // Show detailed win modal
+                showWinModal(pointsEarned);
+
+                // Prepare next step
+                gameState.currentCaseIndex++;
+
+            } else {
+                // INCORRECT ATTEMPT
+                playSound('wrong');
+                gameState.incorrectAttempts++;
+                updateHeartsUI();
+
+                if (gameState.incorrectAttempts >= gameState.maxAttempts) {
+                    // Game Over for this case (Skip to next or failed)
+                    showModal(
+                        "Kasus Dingin! ❄️", 
+                        `Kamu kehabisan kesempatan untuk menebak kasus ini. Hewan misterius itu sebenarnya adalah ${gameState.currentCase.name}. Mari kita asah penciuman detektifmu di kasus berikutnya!`, 
+                        "🥺",
+                        () => {
+                            gameState.currentCaseIndex++;
+                            loadCase(gameState.currentCaseIndex);
+                        }
+                    );
+                } else {
+                    // Friendly prompt
+                    showModal(
+                        "Belum Tepat!", 
+                        "Tersangka itu memiliki alibi yang kuat! Gunakan bantuan 'Tanya Saksi' atau selidiki bukti yang belum lengkap.", 
+                        "🕵️‍♀️"
+                    );
+                }
+            }
+        }
+
+        function askWitness() {
+            playSound('hint');
+            const hintText = gameState.currentCase.witnessHint;
+            showModal("Keterangan Saksi Mata", hintText, "🗣️");
+        }
+
+        function updateHeartsUI() {
+            const container = document.getElementById('hearts-container');
+            container.innerHTML = '';
+            
+            const remaining = gameState.maxAttempts - gameState.incorrectAttempts;
+            for (let i = 0; i < gameState.maxAttempts; i++) {
+                const heart = document.createElement('i');
+                if (i < remaining) {
+                    heart.className = "fas fa-heart text-red-500 text-sm";
+                } else {
+                    heart.className = "far fa-heart text-slate-300 text-sm";
+                }
+                container.appendChild(heart);
+            }
+        }
+
+        function updateGlobalScore() {
+            document.getElementById('global-score').textContent = gameState.score;
+        }
+
+        /* ================= MODAL & DIALOG SYSTEMS ================= */
+        let modalCallback = null;
+
+        function showModal(title, desc, icon = "🎉", callback = null) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-highlight-box').classList.add('hidden');
+            document.getElementById('modal-btn').textContent = "Mengerti";
+            
+            modalCallback = callback;
+
+            const overlay = document.getElementById('overlay-modal');
+            overlay.classList.remove('hidden');
+        }
+
+        function showWinModal(points) {
+            document.getElementById('modal-title').textContent = "Kasus Terpecahkan!";
+            document.getElementById('modal-desc').innerHTML = `Hebat! <strong>${gameState.playerName}</strong> berhasil menangkap <strong>${gameState.currentCase.name}</strong> ${gameState.currentCase.emoji}!<br><span class="text-emerald-600 font-bubble">+${points} Skor Detektif!</span>`;
+            document.getElementById('modal-icon').textContent = "🔍";
+            
+            // Show amazing animal facts
+            document.getElementById('modal-highlight-fact').textContent = gameState.currentCase.fact;
+            document.getElementById('modal-highlight-box').classList.remove('hidden');
+            document.getElementById('modal-btn').textContent = "Buka Kasus Baru";
+
+            modalCallback = () => {
+                loadCase(gameState.currentCaseIndex);
+            };
+
+            const overlay = document.getElementById('overlay-modal');
+            overlay.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('overlay-modal').classList.add('hidden');
+            if (modalCallback) {
+                modalCallback();
+                modalCallback = null;
+            }
+        }
+
+        /* ================= END OF GAME CERTIFICATE ================= */
+        function finishGame() {
+            showPage('page-victory');
+            
+            // Generate certificate details
+            document.getElementById('certificate-player-name').textContent = gameState.playerName;
+            document.getElementById('cert-score').textContent = gameState.score;
+            
+            let rank = "Detektif Pemula 🔎";
+            if (gameState.score >= 850) {
+                rank = "Legenda Rimba 👑";
+            } else if (gameState.score >= 600) {
+                rank = "Detektif Utama ⭐";
+            } else if (gameState.score >= 350) {
+                rank = "Detektif Handal 💼";
+            }
+            
+            document.getElementById('cert-rank').textContent = rank;
+        }
+
+        /* ================= ENCYCLOPEDIA LOGIC ================= */
+        function openEncyclopedia() {
+            playSound('click');
+            showPage('page-encyclopedia');
+            
+            const grid = document.getElementById('encyclopedia-grid');
+            grid.innerHTML = '';
+
+            Object.values(ANIMALS_DB).forEach(animal => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center text-center space-y-3 relative overflow-hidden";
+                
+                if (animal.unlocked) {
+                    card.innerHTML = `
+                        <div class="bg-emerald-50 w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shadow-inner mb-1">
+                            ${animal.emoji}
+                        </div>
+                        <h4 class="font-bubble text-lg text-emerald-800">${animal.name}</h4>
+                        <div class="flex space-x-1.5 justify-center">
+                            <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full" title="Makanan: ${animal.foodEmoji}">🍽️ ${animal.foodEmoji}</span>
+                            <span class="bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded-full" title="Habitat: ${animal.habitatEmoji}">🏡 ${animal.habitatEmoji}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${animal.fact}</p>
+                    `;
+                } else {
+                    // Locked card
+                    card.innerHTML = `
+                        <div class="bg-slate-100 w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shadow-inner mb-1 text-slate-400 grayscale">
+                            ❓
+                        </div>
+                        <h4 class="font-bubble text-base text-slate-400">???</h4>
+                        <span class="bg-slate-100 text-slate-400 text-[9px] font-bold px-2 py-0.5 rounded-full">BELUM TERIDENTIFIKASI</span>
+                        <p class="text-[11px] text-slate-400 italic">Pecahkan kasusnya di petualangan utama untuk membuka laporan sains hewan ini!</p>
+                    `;
+                }
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Initialize game on load
+        window.onload = function() {
+            // Keep default home ready
+            updateGlobalScore();
+        }
+    </script>
+</body>
+</html>
